@@ -1,11 +1,67 @@
 <!doctype html>
 <html lang="vi">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Buồng Lái CAN</title>
-<!-- Cố ý không có CSS: repo mẫu mà có giao diện thì 25 trang sẽ mặc chung một áo. -->
-<main>
-  <h1>Buồng Lái CAN</h1>
-  <p>Đọc log CAN bus và dựng lại bảng đồng hồ xe theo từng khung tin.</p>
-</main>
+<meta name="description" content="Phát một chuyến log CAN bus qua lõi C++ và xem từng bit quay kim đồng hồ.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bl">
+  <header class="dau">
+    <h1>Buồng Lái CAN</h1>
+    <p id="cau" role="status">Đang nạp lõi giải mã…</p>
+  </header>
+  <main>
+    <div class="ho">
+      <button id="nut-toc" class="dongho" type="button" aria-pressed="true"></button>
+      <button id="nut-vong" class="dongho phai" type="button" aria-pressed="false"></button>
+      <div class="giua">
+        <div class="o"><div id="so" class="to">N</div><span>số</span></div>
+        <div class="o"><div id="nuoc" class="vua">--°</div><span>nước mát</span></div>
+        <div class="o loi"><b id="ma-loi" hidden></b></div>
+      </div>
+    </div>
+
+    <section class="khung" aria-label="Khung CAN đang quay kim">
+      <div class="khung-dau">
+        <h2 id="ten-khung">—</h2>
+        <p class="phep"><span id="pt1"></span> <span id="pt2"></span></p>
+      </div>
+      <div id="bits" class="bits"></div>
+    </section>
+
+    <section class="log" aria-label="Chuyến log">
+      <div class="nut-hang">
+        <button id="phat" class="chinh" type="button">Phát</button>
+        <button id="rut" class="phu" type="button" aria-pressed="false">Rút dây ABS</button>
+        <button id="sai" class="phu" type="button" aria-pressed="false">Làm sai kiểm tổng</button>
+        <span id="gio" class="gio">0,0 / 60,0 giây</span>
+      </div>
+      <p id="ghi-loi" class="ghi"></p>
+      <div class="vet">
+        <svg viewBox="0 0 600 96" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <defs><clipPath id="qua"><rect id="qua-rect" x="0" y="0" width="0" height="96"/></clipPath></defs>
+          <path id="vet" d="M0 96" fill="#3a2a1e"/>
+          <path id="vet-qua" d="M0 96" fill="#ff7a1a" clip-path="url(#qua)"/>
+        </svg>
+        <input id="tua" type="range" min="0" max="60" step="0.1" value="0" aria-label="Tua chuyến log">
+      </div>
+    </section>
+
+    <section class="bang" aria-label="Các khung CAN">
+      <div class="cuon">
+        <table>
+          <thead><tr><th scope="col">ID</th><th scope="col">Khung</th><th scope="col">Dữ liệu</th><th scope="col" class="phai">Chu kỳ</th><th scope="col" class="phai">Tin cuối cách đây</th></tr></thead>
+          <tbody id="khung"></tbody>
+        </table>
+      </div>
+      <p class="chu-thich">Chuyến đi mô phỏng 60 giây. ID và cách xếp bit tự đặt để học, không phải của hãng xe nào.</p>
+    </section>
+  </main>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
 </html>

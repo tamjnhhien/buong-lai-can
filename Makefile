@@ -28,7 +28,8 @@ check: test-core wasm  ## lint và test
 	node --test "core/**/*.test.mjs" "web/**/*.test.mjs"
 
 build: clean wasm  ## xuất trang tĩnh vào dist/
-	mkdir -p dist && cp -R web/. dist/
+	mkdir -p dist && cp -R web/. dist/ && find dist -name "*.test.mjs" -delete
 	cp build/core.js build/core-wasm.mjs dist/
+	mkdir -p dist/data && cp docs/design/cluster.dbc docs/design/trip.log dist/data/
 clean:
 	rm -rf dist
