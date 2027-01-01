@@ -6,6 +6,7 @@ body{margin:0;background:var(--nen)}
 .bl :focus-visible{outline:3px solid #fff;outline-offset:3px}
 .bl h1,.bl h2{margin:0;font-family:"Saira Condensed",sans-serif}
 .bl [hidden]{display:none!important}
+.chi-doc{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 .dau{padding:18px clamp(16px,3.4vw,48px) 0;display:flex;flex-wrap:wrap;gap:6px 32px;align-items:baseline;justify-content:space-between}
 .dau h1{font-weight:700;font-size:30px;line-height:1.1}
