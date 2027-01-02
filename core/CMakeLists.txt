@@ -1,0 +1,12 @@
+# Chỉ để chạy test lõi bằng g++ của máy. Bản WASM build bằng em++ trong Makefile.
+cmake_minimum_required(VERSION 3.20)
+project(buong_lai_can_core CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(GTest REQUIRED)
+enable_testing()
+add_executable(core_tests src/can_core.cpp tests/decode_test.cpp tests/rules_test.cpp tests/robust_test.cpp)
+target_include_directories(core_tests PRIVATE src tests)
+target_compile_options(core_tests PRIVATE -Wall -Wextra)
+target_link_libraries(core_tests PRIVATE GTest::gtest_main)
+add_test(NAME core_tests COMMAND core_tests)
