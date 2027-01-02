@@ -17,7 +17,7 @@ let reduceMotion = reduceQuery.matches;
 reduceQuery.addEventListener("change", () => { reduceMotion = reduceQuery.matches; wake(); });
 
 const els = {
-  cau: $("cau"), so: $("so"), nuoc: $("nuoc"), maLoi: $("ma-loi"), tenKhung: $("ten-khung"), pt1: $("pt1"), pt2: $("pt2"),
+  cau: $("cau"), bao: $("bao"), so: $("so"), nuoc: $("nuoc"), maLoi: $("ma-loi"), tenKhung: $("ten-khung"), pt1: $("pt1"), pt2: $("pt2"),
   bits: $("bits"), phat: $("phat"), rut: $("rut"), sai: $("sai"), gio: $("gio"), ghiLoi: $("ghi-loi"), tua: $("tua"),
   khung: $("khung"), vet: $("vet"), vetQua: $("vet-qua"), quaRect: $("qua-rect"), nutToc: $("nut-toc"), nutVong: $("nut-vong"),
 };
@@ -27,6 +27,7 @@ const gauges = {
 };
 
 const state = { t: 21.4, playing: false, selected: "toc", fault: null };
+let dragging = false;
 let trip = null, raf = 0, lastFrame = 0, dirty = true, flashUntil = 0;
 const textCache = new Map();
 const setText = (el, text) => { if (textCache.get(el) !== text) { textCache.set(el, text); el.textContent = text; } };
@@ -107,6 +108,8 @@ function render(snap, now) {
       : `${bad.name} sai kiểm tổng. Khung bị bỏ, kim về 0.`;
   }
   setText(els.cau, sentence);
+  // Câu trên đổi số liên tục. Trình đọc màn hình chỉ cần nghe một lần khi tình trạng đổi.
+  setText(els.bao, bad ? `${bad.name} ${bad.status === "STALE" ? "mất tin" : "sai kiểm tổng"}, kim về 0.` : "");
   setClass(els.cau, "sai", Boolean(bad));
 
   renderFrame(snap, state.selected === "toc" ? speed : rpm, now);
@@ -114,7 +117,7 @@ function render(snap, now) {
 
   const sec = snap.atMs / 1000;
   setText(els.gio, `${vn(sec, 1)} / ${vn(trip.durationMs / 1000, 1)} giây`);
-  if (Number(els.tua.value) !== Number(sec.toFixed(1)) && document.activeElement !== els.tua) els.tua.value = sec.toFixed(1);
+  if (Number(els.tua.value) !== Number(sec.toFixed(1)) && !dragging) els.tua.value = sec.toFixed(1);
   els.tua.setAttribute("aria-valuetext", `${vn(sec, 1)} giây`);
   els.quaRect.setAttribute("width", ((sec / (trip.durationMs / 1000)) * 600).toFixed(1));
 
@@ -164,7 +167,7 @@ function renderFrame(snap, sig, now) {
 
   const width = Math.ceil(info.length / 4);
   const unit = UNIT_VI[info.unit] ?? info.unit;
-  let formula = `0x${hex(Math.abs(sig.raw), width)} = ${vn(sig.raw)} × ${vn(info.factor, 4)}`;
+  let formula = `0x${hex(Math.abs(sig.raw), width)} = ${vn(sig.raw)} × ${info.factor.toLocaleString("vi-VN", { maximumFractionDigits: 6 })}`;
   if (info.offset) formula += ` ${info.offset < 0 ? "−" : "+"} ${vn(Math.abs(info.offset))}`;
   setText(els.pt1, `${formula} =`);
   setText(els.pt2, sig.value === null ? "bỏ, không dùng" : `${vn(sig.value, 2)} ${unit}`);
@@ -239,6 +242,9 @@ function toggleFault(kind) {
 els.rut.addEventListener("click", () => toggleFault("DROP"));
 els.sai.addEventListener("click", () => toggleFault("BAD_CHECKSUM"));
 
+// Chỉ nhường thanh tua cho người dùng khi đang giữ tay; buông ra thì nó chạy tiếp theo chuyến đi.
+els.tua.addEventListener("pointerdown", () => { dragging = true; });
+for (const type of ["pointerup", "pointercancel"]) addEventListener(type, () => { dragging = false; });
 els.tua.addEventListener("input", () => { state.t = Number(els.tua.value); wake(); });
 
 /* ---------- khởi động ---------- */
